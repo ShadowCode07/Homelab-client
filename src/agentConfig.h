@@ -11,6 +11,7 @@
 struct AgentConfig {
     std::string brokerHost = "localhost";
     int brokerPort = 1883;
+    int sendIntervalSeconds = 30;
     std::string deviceId;
     std::vector<std::string> drivesPaths;
 };
