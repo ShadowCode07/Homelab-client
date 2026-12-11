@@ -24,6 +24,8 @@ set(HomelabClient_SOURCES
 		src/agentConfig.h
 		src/telemetry.h
 		src/telemetryCommon.cpp
+		src/telemetryPayload.cpp
+		src/telemetryPayload.h
 )
 
 # Platform-specific telemetry: exactly one is compiled.

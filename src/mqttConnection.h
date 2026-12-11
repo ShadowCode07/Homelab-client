@@ -14,8 +14,6 @@
 const std::string ONLINE_PAYLOAD{"online"};
 const std::string LTW_PAYLOAD{"offline"};
 
-const int QOS = 1;
-
 const std::chrono::seconds TIMEOUT = std::chrono::seconds(10);
 
 class mqttConnection{
@@ -25,7 +23,7 @@ public:
     void disconnect();
 
     const std::string& topic() const {return statusTopic;}
-    bool publish(const std::string& topic, const std::string& payload, bool retain = true);
+    bool publish(const std::string& topic, const std::string& payload, int qos, bool retain);
 private:
     callback cb;
     mqtt::async_client mqttClient;

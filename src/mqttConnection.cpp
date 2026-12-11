@@ -28,13 +28,8 @@ void mqttConnection::disconnect() {
     mqttClient.disconnect()->wait();
 }
 
-bool mqttConnection::publish(const std::string& topic, const std::string &payload, bool retain) {
-    mqtt::delivery_token_ptr pubtok = mqttClient.publish(topic, payload, QOS, retain);
-
-    std::cout << "  ...with token: " << pubtok->get_message_id() << std::endl;
-
-    std::cout << "  ...for message with " << pubtok->get_message()->get_payload().size()
-            << " bytes" << std::endl;
+bool mqttConnection::publish(const std::string& topic, const std::string &payload, int qos, bool retain) {
+    mqtt::delivery_token_ptr pubtok = mqttClient.publish(topic, payload, qos, retain);
 
     return pubtok->wait_for(TIMEOUT);
 }

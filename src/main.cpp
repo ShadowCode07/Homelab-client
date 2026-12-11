@@ -9,6 +9,8 @@
 #include "mqttConnection.h"
 #include "agentConfig.h"
 
+#define OfflineQos 1
+
 std::atomic<bool> running {true};
 void onSignal(int) {
     running = false;
@@ -58,7 +60,7 @@ int main (int argc, char* argv[]) {
         }
 
 
-        if (!MqttConnection.publish(MqttConnection.topic(), LTW_PAYLOAD, true)) {
+        if (!MqttConnection.publish(MqttConnection.topic(), LTW_PAYLOAD, OfflineQos,  true)) {
             std::cerr << "offline not confirmed" << std::endl;
         }
 
