@@ -6,6 +6,12 @@
 #include <chrono>
 #include "telemetryPayload.h"
 
+telemetryPayload::telemetryPayload()
+    :   lastCpu_{readCpuTimes()}
+{
+
+}
+
 nlohmann::json telemetryPayload::buildTelemetryPayload(const std::vector<std::string>& drivePaths) {
     nlohmann::json j;
 
