@@ -5,8 +5,10 @@
 #include <iostream>
 #include <string>
 
+#include "telemetry.h"
 #include "mqttConnection.h"
 #include "agentConfig.h"
+#include "telemetryPayload.h"
 
 std::atomic<bool> running {true};
 void onSignal(int) {
@@ -25,17 +27,47 @@ int main (int argc, char* argv[]) {
         AgentConfig cfg = loadConfig(configPath);
         std::string serverURI = "mqtt://" + cfg.brokerHost + ":" + std::to_string(cfg.brokerPort);
 
+        std::vector<std::string> drivesPaths = cfg.drivesPaths;
+
+        if (drivesPaths.empty()) {
+            auto automaticPathSearch = listDiskMounts();
+            if (automaticPathSearch && !automaticPathSearch->empty()) {
+                drivesPaths = automaticPathSearch.value();
+            }
+            else
+                std::cerr << "No drivesPaths found" << std::endl;
+        }
+
+        for (auto drivePath : drivesPaths) {
+            std::cout << drivePath << std::endl;
+        }
+
         mqttConnection MqttConnection(serverURI, cfg.deviceId);
         MqttConnection.connect();
 
         std::cout << "Running. Press Ctrl+C to stop." << std::endl;
+
+        telemetryPayload payload;
+        std::string telemetryTopic = "homelab/" + cfg.deviceId + "/telemetry";
+
+        auto interval = std::chrono::seconds(cfg.sendIntervalSeconds);
+        auto lastSend = std::chrono::steady_clock::now();
+
         while (running) {
-            // TODO: telemetry (separate topic, non-retained) goes here
+            auto now = std::chrono::steady_clock::now();
+            if (now - lastSend >= interval) {
+                nlohmann::json payloadJSON = payload.buildTelemetryPayload(drivesPaths);
+                std::string payloadStr = payloadJSON.dump();
+
+                if (!MqttConnection.publish(telemetryTopic, payloadStr, 0, false))
+                    std::cerr << "telemetry publish failed" << std::endl;
+                lastSend = now;
+            }
             std::this_thread::sleep_for(std::chrono::seconds(1));
         }
 
 
-        if (!MqttConnection.publish(MqttConnection.topic(), LTW_PAYLOAD, true)) {
+        if (!MqttConnection.publish(MqttConnection.topic(), LTW_PAYLOAD, 1,  true)) {
             std::cerr << "offline not confirmed" << std::endl;
         }
 
