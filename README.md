@@ -35,7 +35,7 @@ The folder path must not contain spaces: OpenSSL (a Paho dependency) fails to bu
 
 ```bash
 # 1. Clone with the vcpkg submodule
-git clone --recurse-submodules <repo-url>
+git clone --recurse-submodules https://github.com/ShadowCode07/Homelab-client.git
 cd Homelab-client
 # (already cloned without it? run: git submodule update --init)
 
